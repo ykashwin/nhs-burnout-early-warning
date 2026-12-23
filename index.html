@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinician Burnout & Shift-Attrition Early-Warning | Zero-Burden NHS Demo</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --text: #162433;
+      --muted: #5a6c7d;
+      --border: #dde5ed;
+      --nhs-blue: #005eb8;
+      --nhs-dark: #003087;
+      --green: #1e8e5a;
+      --amber: #d98a00;
+      --red: #c93b3b;
+      --green-bg: #e7f6ee;
+      --amber-bg: #fff5e0;
+      --red-bg: #fdecec;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 48px; }
+
+    header {
+      background: linear-gradient(135deg, var(--nhs-dark), var(--nhs-blue));
+      color: #fff;
+      padding: 24px 20px;
+      box-shadow: 0 2px 10px rgba(0, 48, 135, 0.15);
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 18px; }
+    header h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; }
+    header p { color: #d8e9fa; font-size: 0.92rem; margin-top: 6px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    main { margin-top: 22px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.95rem; font-weight: 800; margin-top: 6px; color: var(--text); }
+    .kpi-sub { font-size: 0.8rem; margin-top: 4px; color: var(--muted); }
+    .kpi-sub.good { color: var(--green); font-weight: 600; }
+    .kpi-sub.warn { color: var(--red); font-weight: 600; }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .tab-btn.active { background: var(--nhs-blue); color: #fff; border-color: var(--nhs-blue); }
+
+    .upload-box { display: flex; align-items: center; gap: 10px; font-size: 0.84rem; color: var(--muted); flex-wrap: wrap; }
+    input[type="file"] { font-size: 0.8rem; }
+    select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 6px; }
+    .card .desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+    .chart-wrap { position: relative; height: 280px; width: 100%; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .band {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .band.red { background: var(--red-bg); color: var(--red); }
+    .band.amber { background: var(--amber-bg); color: var(--amber); }
+    .band.green { background: var(--green-bg); color: var(--green); }
+
+    .safes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+    .safe-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.84rem; }
+    .safe-item strong { color: var(--nhs-dark); display: block; margin-bottom: 3px; }
+
+    .hidden { display: none; }
+    .footer-note { margin-top: 22px; font-size: 0.8rem; color: var(--muted); text-align: center; }
+    code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Clinician Burnout &amp; Shift-Attrition Early-Warning</h1>
+    <p>Zero Extra Burden on Nurses &amp; Doctors &bull; Reads Existing Friday Roster CSVs &bull; Level 0 Reversible Prototype</p>
+    <div class="badge-row">
+      <span class="pill">Lean Six Sigma (DMAIC)</span>
+      <span class="pill">Five Safes Aligned</span>
+      <span class="pill">Synthetic Demo Data (Zero Patient Info)</span>
+      <span class="pill">Zero Software Budget</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- KPI SUMMARY -->
+  <section class="grid-4">
+    <div class="card">
+      <div class="kpi-label">Staff Monitored (Existing CSV)</div>
+      <div class="kpi-value" id="kpiTotal">0</div>
+      <div class="kpi-sub">Pseudonymised IDs only</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Red Zone (Next 14 Days)</div>
+      <div class="kpi-value" id="kpiRed" style="color: var(--red);">0</div>
+      <div class="kpi-sub warn">Early rota nudge suggested</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Amber Zone (Watchlist)</div>
+      <div class="kpi-value" id="kpiAmber" style="color: var(--amber);">0</div>
+      <div class="kpi-sub">Monitor during Friday review</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Extra Clinician Time / Week</div>
+      <div class="kpi-value" style="color: var(--green);">0 min</div>
+      <div class="kpi-sub good">No surveys &bull; No new logins</div>
+    </div>
+  </section>
+
+  <!-- TABS & CSV INPUT -->
+  <div class="controls-bar">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="impact">Before vs. After Impact</button>
+      <button class="tab-btn" data-tab="action">Coordinator Action Screen</button>
+      <button class="tab-btn" data-tab="safes">Five Safes &amp; DMAIC</button>
+    </div>
+    <div class="upload-box">
+      <label for="csvUpload"><strong>Optional:</strong> Load local pseudonymised CSV:</label>
+      <input type="file" id="csvUpload" accept=".csv" />
+    </div>
+  </div>
+
+  <!-- TAB 1: IMPACT CHARTS -->
+  <section id="tab-impact" class="grid-2">
+    <div class="card">
+      <h2>Before vs. After (Lean Six Sigma Comparison)</h2>
+      <p class="desc">Illustrative ward estimate comparing reactive firefighting vs. adjusting one shift two weeks early using data coordinators already export.</p>
+      <div class="chart-wrap">
+        <canvas id="comparisonChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Ward Risk Distribution (Safe Outputs)</h2>
+      <p class="desc">Aggregated by ward only. Small-number suppression (counts &lt; 5 hidden as 0) prevents singling out any individual clinician.</p>
+      <div class="chart-wrap">
+        <canvas id="wardChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: COORDINATOR ACTION TABLE -->
+  <section id="tab-action" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+      <div>
+        <h2>Coordinator Action List (Plain-English Triggers)</h2>
+        <p class="desc" style="margin-bottom:0;">Top 15 highest-risk shift patterns with SHAP-style factor attribution so managers know <em>why</em> a pattern is flagged before making one calm swap.</p>
+      </div>
+      <div>
+        <label for="wardFilter" style="font-size:0.84rem; color:var(--muted); margin-right:6px;">Filter Ward:</label>
+        <select id="wardFilter">
+          <option value="All">All Wards</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Staff Code</th>
+            <th>Ward</th>
+            <th>Risk Band</th>
+            <th>14-Day Risk Score</th>
+            <th>Why Flagged (Plain English)</th>
+            <th>Zero-Cost Nudge</th>
+          </tr>
+        </thead>
+        <tbody id="actionTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: FIVE SAFES -->
+  <section id="tab-safes" class="card hidden">
+    <h2>Five Safes Governance &amp; Level 0 Reversible Architecture</h2>
+    <p class="desc">Built to align with UK Secure Data Environment (SDE) expectations without touching live hospital infrastructure.</p>
+    <div class="safes-grid">
+      <div class="safe-item"><strong>1. Safe Projects</strong>Strictly focused on preventing burnout and improving rota fairness—never for staff scoring or discipline.</div>
+      <div class="safe-item"><strong>2. Safe People</strong>Access limited to authorised rota coordinators and wellbeing leads reviewing normal Friday schedules.</div>
+      <div class="safe-item"><strong>3. Safe Data</strong>Zero patient data. Staff names and payroll numbers are stripped to random codes like <code>WARD_ID_001</code>.</div>
+      <div class="safe-item"><strong>4. Safe Settings</strong>CSV files uploaded here are processed locally inside your browser—nothing leaves your device.</div>
+      <div class="safe-item"><strong>5. Safe Outputs</strong>Public ward charts apply small-number suppression (&lt; 5 masked) so individuals stay protected.</div>
+    </div>
+    <p style="margin-top:16px; font-size:0.88rem; color:var(--text);">
+      <strong>DMAIC Workflow:</strong>
+      <strong>Define</strong> (last-minute sickness &amp; agency spikes) &rarr;
+      <strong>Measure</strong> (existing Friday roster CSV) &rarr;
+      <strong>Analyze</strong> (weighted early-warning score + plain-English trigger; paired with Python SMOTE/XGBoost/SHAP notebook in repo) &rarr;
+      <strong>Improve</strong> (1 early rota tweak 14 days ahead) &rarr;
+      <strong>Control</strong> (14-day shadow pilot beside current rotas, zero extra budget).
+    </p>
+  </section>
+
+  <p class="footer-note">
+    Browser-only static prototype running on synthetic data by default. Zero real NHS staff or patient data is stored or transmitted.
+  </p>
+</main>
+
+<script>
+  // Deterministic random generator for realistic synthetic NHS ward data
+  function mulberry32(seed) {
+    return function() {
+      let t = seed += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function scoreRow(r) {
+    const raw =
+      0.55 * r.Consecutive_Nights +
+      0.70 * r.Short_Turnarounds_14d +
+      0.22 * r.Unpaid_Overtime_Hrs +
+      0.35 * r.Last_Min_Swaps_30d +
+      2.40 * r.Missed_Break_Ratio +
+      0.08 * r.Weeks_Since_Annual_Leave;
+
+    // Logistic transform to 0-100% probability band
+    const prob = 1 / (1 + Math.exp(-(raw - 5.2) * 0.72));
+    const contributions = [
+      { name: "back-to-back night shifts", val: 0.55 * r.Consecutive_Nights, action: "Swap 1 consecutive night" },
+      { name: "short rest gaps (<11h)", val: 0.70 * r.Short_Turnarounds_14d, action: "Add 1 recovery gap before next shift" },
+      { name: "unpaid overtime hours", val: 0.22 * r.Unpaid_Overtime_Hrs, action: "Protect handover finish time" },
+      { name: "last-minute shift swaps", val: 0.35 * r.Last_Min_Swaps_30d, action: "Stabilise next week's rota block" },
+      { name: "missed break ratio", val: 2.40 * r.Missed_Break_Ratio, action: "Guarantee 1 uninterrupted break" },
+      { name: "weeks since last leave", val: 0.08 * r.Weeks_Since_Annual_Leave, action: "Flag for upcoming leave check-in" }
+    ];
+    contributions.sort((a, b) => b.val - a.val);
+
+    let band = "Green (Steady)", bandClass = "green";
+    if (prob >= 0.65) { band = "Red (Act Early)"; bandClass = "red"; }
+    else if (prob >= 0.35) { band = "Amber (Watch)"; bandClass = "amber"; }
+
+    return {
+      ...r,
+      Risk_Prob: prob,
+      Risk_Band: band,
+      Band_Class: bandClass,
+      Top_Reason: "Main trigger: " + contributions[0].name,
+      Nudge: bandClass === "green" ? "No change needed" : contributions[0].action
+    };
+  }
+
+  function generateSyntheticRoster(n = 320) {
+    const rng = mulberry32(42);
+    const wards = ["Acute Med", "A&E", "Surgical", "ITU"];
+    const rows = [];
+    for (let i = 1; i <= n; i++) {
+      rows.push(scoreRow({
+        Staff_Code: "WARD_ID_" + String(i).padStart(3, "0"),
+        Ward: wards[Math.floor(rng() * wards.length)],
+        Consecutive_Nights: Math.floor(rng() * 6),
+        Short_Turnarounds_14d: Math.floor(rng() * 5),
+        Unpaid_Overtime_Hrs: +(rng() * 14).toFixed(1),
+        Last_Min_Swaps_30d: Math.floor(rng() * 6),
+        Missed_Break_Ratio: +(rng() * 0.85).toFixed(2),
+        Weeks_Since_Annual_Leave: 1 + Math.floor(rng() * 19)
+      }));
+    }
+    return rows;
+  }
+
+  let currentData = generateSyntheticRoster();
+  let compChart, wardChart;
+
+  function renderAll() {
+    // KPIs
+    const total = currentData.length;
+    const red = currentData.filter(d => d.Band_Class === "red").length;
+    const amber = currentData.filter(d => d.Band_Class === "amber").length;
+    document.getElementById("kpiTotal").textContent = total;
+    document.getElementById("kpiRed").textContent = red;
+    document.getElementById("kpiAmber").textContent = amber;
+
+    // Ward Filter Options
+    const wards = [...new Set(currentData.map(d => d.Ward))].sort();
+    const filterEl = document.getElementById("wardFilter");
+    const prevVal = filterEl.value;
+    filterEl.innerHTML = '<option value="All">All Wards</option>' + wards.map(w => `<option value="${w}">${w}</option>`).join("");
+    if (wards.includes(prevVal)) filterEl.value = prevVal;
+
+    // Comparison Chart (Before vs After illustrative shadow pilot)
+    if (compChart) compChart.destroy();
+    compChart = new Chart(document.getElementById("comparisonChart"), {
+      type: "bar",
+      data: {
+        labels: ["Current (Reactive)", "Early-Warning (Proactive)"],
+        datasets: [
+          { label: "Last-Minute Sickness Spikes / Mo", data: [18, 11], backgroundColor: "#005eb8" },
+          { label: "Emergency Agency Shifts / Mo", data: [24, 13], backgroundColor: "#6c9ed6" }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    // Ward Risk Chart with Small-Number Suppression (<5 -> 0)
+    const suppress = n => (n > 0 && n < 5) ? 0 : n;
+    const greenCounts = wards.map(w => suppress(currentData.filter(d => d.Ward === w && d.Band_Class === "green").length));
+    const amberCounts = wards.map(w => suppress(currentData.filter(d => d.Ward === w && d.Band_Class === "amber").length));
+    const redCounts   = wards.map(w => suppress(currentData.filter(d => d.Ward === w && d.Band_Class === "red").length));
+
+    if (wardChart) wardChart.destroy();
+    wardChart = new Chart(document.getElementById("wardChart"), {
+      type: "bar",
+      data: {
+        labels: wards,
+        datasets: [
+          { label: "Green (Steady)", data: greenCounts, backgroundColor: "#1e8e5a" },
+          { label: "Amber (Watch)", data: amberCounts, backgroundColor: "#d98a00" },
+          { label: "Red (Act Early)", data: redCounts, backgroundColor: "#c93b3b" }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+      }
+    });
+
+    renderTable();
+  }
+
+  function renderTable() {
+    const selected = document.getElementById("wardFilter").value;
+    const filtered = (selected === "All" ? currentData : currentData.filter(d => d.Ward === selected))
+      .slice()
+      .sort((a, b) => b.Risk_Prob - a.Risk_Prob)
+      .slice(0, 15);
+
+    document.getElementById("actionTableBody").innerHTML = filtered.map(r => `
+      <tr>
+        <td><strong>${r.Staff_Code}</strong></td>
+        <td>${r.Ward}</td>
+        <td><span class="band ${r.Band_Class}">${r.Risk_Band}</span></td>
+        <td>${(r.Risk_Prob * 100).toFixed(1)}%</td>
+        <td>${r.Top_Reason}</td>
+        <td>${r.Nudge}</td>
+      </tr>
+    `).join("");
+  }
+
+  // Tab switching
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.getAttribute("data-tab");
+      document.getElementById("tab-impact").classList.toggle("hidden", target !== "impact");
+      document.getElementById("tab-action").classList.toggle("hidden", target !== "action");
+      document.getElementById("tab-safes").classList.toggle("hidden", target !== "safes");
+    });
+  });
+
+  document.getElementById("wardFilter").addEventListener("change", renderTable);
+
+  // Local CSV Parser (Safe Settings: runs 100% in browser)
+  document.getElementById("csvUpload").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const lines = evt.target.result.trim().split(/\r?\n/);
+      if (lines.length < 2) return;
+      const headers = lines[0].split(",").map(h => h.trim());
+      const parsed = lines.slice(1).map(line => {
+        const vals = line.split(",");
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = vals[i] ? vals[i].trim() : "");
+        return scoreRow({
+          Staff_Code: obj.Staff_Code || "ANON",
+          Ward: obj.Ward || "General",
+          Consecutive_Nights: parseFloat(obj.Consecutive_Nights) || 0,
+          Short_Turnarounds_14d: parseFloat(obj.Short_Turnarounds_14d) || 0,
+          Unpaid_Overtime_Hrs: parseFloat(obj.Unpaid_Overtime_Hrs) || 0,
+          Last_Min_Swaps_30d: parseFloat(obj.Last_Min_Swaps_30d) || 0,
+          Missed_Break_Ratio: parseFloat(obj.Missed_Break_Ratio) || 0,
+          Weeks_Since_Annual_Leave: parseFloat(obj.Weeks_Since_Annual_Leave) || 0
+        });
+      });
+      if (parsed.length > 0) {
+        currentData = parsed;
+        renderAll();
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  renderAll();
+</script>
+</body>
+</html>
