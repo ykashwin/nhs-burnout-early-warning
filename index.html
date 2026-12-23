@@ -69,18 +69,20 @@
       gap: 12px;
       margin-bottom: 18px;
     }
-    .tabs { display: flex; gap: 8px; }
-    .tab-btn {
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn, .action-btn {
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 9px 16px;
+      padding: 8px 14px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
     .tab-btn.active { background: var(--nhs-blue); color: #fff; border-color: var(--nhs-blue); }
+    .action-btn { background: #eef5fc; border-color: #b7d3ef; color: var(--nhs-dark); }
+    .action-btn:hover { background: #dcebfa; }
 
     .upload-box { display: flex; align-items: center; gap: 10px; font-size: 0.84rem; color: var(--muted); flex-wrap: wrap; }
     input[type="file"] { font-size: 0.8rem; }
@@ -98,6 +100,8 @@
     .card .desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
     .chart-wrap { position: relative; height: 280px; width: 100%; }
 
+    .filter-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
     th { background: #f8fafc; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -111,6 +115,41 @@
     .band.red { background: var(--red-bg); color: var(--red); }
     .band.amber { background: var(--amber-bg); color: var(--amber); }
     .band.green { background: var(--green-bg); color: var(--green); }
+
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    input[type="range"] {
+      width: 180px;
+      accent-color: var(--nhs-blue);
+      cursor: pointer;
+    }
+    .page-btn {
+      padding: 5px 11px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .safes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
     .safe-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.84rem; }
@@ -169,7 +208,8 @@
       <button class="tab-btn" data-tab="safes">Five Safes &amp; DMAIC</button>
     </div>
     <div class="upload-box">
-      <label for="csvUpload"><strong>Optional:</strong> Load local pseudonymised CSV:</label>
+      <button class="action-btn" id="downloadSampleBtn" type="button">Download Sample CSV (360 rows)</button>
+      <label for="csvUpload"><strong>Upload CSV:</strong></label>
       <input type="file" id="csvUpload" accept=".csv" />
     </div>
   </div>
@@ -194,16 +234,27 @@
 
   <!-- TAB 2: COORDINATOR ACTION TABLE -->
   <section id="tab-action" class="card hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:10px;">
       <div>
         <h2>Coordinator Action List (Plain-English Triggers)</h2>
-        <p class="desc" style="margin-bottom:0;">Top 15 highest-risk shift patterns with SHAP-style factor attribution so managers know <em>why</em> a pattern is flagged before making one calm swap.</p>
+        <p class="desc" style="margin-bottom:0;">Showing 15 entries per page. Use the filters or the page slider below to review Red, Amber, and Green staff.</p>
       </div>
-      <div>
-        <label for="wardFilter" style="font-size:0.84rem; color:var(--muted); margin-right:6px;">Filter Ward:</label>
-        <select id="wardFilter">
-          <option value="All">All Wards</option>
-        </select>
+      <div class="filter-group">
+        <div>
+          <label for="wardFilter" style="font-size:0.82rem; color:var(--muted); margin-right:4px;">Ward:</label>
+          <select id="wardFilter">
+            <option value="All">All Wards</option>
+          </select>
+        </div>
+        <div>
+          <label for="riskFilter" style="font-size:0.82rem; color:var(--muted); margin-right:4px;">Risk Band:</label>
+          <select id="riskFilter">
+            <option value="All">All</option>
+            <option value="red">Red (Act Early)</option>
+            <option value="amber">Amber (Watch)</option>
+            <option value="green">Green (Steady)</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -222,6 +273,17 @@
         <tbody id="actionTableBody"></tbody>
       </table>
     </div>
+
+    <!-- PAGINATION SLIDER -->
+    <div class="pagination-bar">
+      <div id="pageInfo">Showing 0–0 of 0 entries</div>
+      <div class="slider-controls">
+        <button class="page-btn" id="prevPageBtn" type="button">&laquo; Prev</button>
+        <input type="range" id="pageSlider" min="1" max="1" value="1" />
+        <span id="pageLabel">Page 1 / 1</span>
+        <button class="page-btn" id="nextPageBtn" type="button">Next &raquo;</button>
+      </div>
+    </div>
   </section>
 
   <!-- TAB 3: FIVE SAFES -->
@@ -231,7 +293,7 @@
     <div class="safes-grid">
       <div class="safe-item"><strong>1. Safe Projects</strong>Strictly focused on preventing burnout and improving rota fairness—never for staff scoring or discipline.</div>
       <div class="safe-item"><strong>2. Safe People</strong>Access limited to authorised rota coordinators and wellbeing leads reviewing normal Friday schedules.</div>
-      <div class="safe-item"><strong>3. Safe Data</strong>Zero patient data. Staff names and payroll numbers are stripped to random codes like <code>WARD_ID_001</code>.</div>
+      <div class="safe-item"><strong>3. Safe Data</strong>Zero patient data. Staff names and payroll numbers are stripped to random codes like <code>Staff_Code_001</code>.</div>
       <div class="safe-item"><strong>4. Safe Settings</strong>CSV files uploaded here are processed locally inside your browser—nothing leaves your device.</div>
       <div class="safe-item"><strong>5. Safe Outputs</strong>Public ward charts apply small-number suppression (&lt; 5 masked) so individuals stay protected.</div>
     </div>
@@ -239,7 +301,7 @@
       <strong>DMAIC Workflow:</strong>
       <strong>Define</strong> (last-minute sickness &amp; agency spikes) &rarr;
       <strong>Measure</strong> (existing Friday roster CSV) &rarr;
-      <strong>Analyze</strong> (weighted early-warning score + plain-English trigger; paired with Python SMOTE/XGBoost/SHAP notebook in repo) &rarr;
+      <strong>Analyze</strong> (weighted early-warning score + plain-English trigger) &rarr;
       <strong>Improve</strong> (1 early rota tweak 14 days ahead) &rarr;
       <strong>Control</strong> (14-day shadow pilot beside current rotas, zero extra budget).
     </p>
@@ -251,15 +313,10 @@
 </main>
 
 <script>
-  // Deterministic random generator for realistic synthetic NHS ward data
-  function mulberry32(seed) {
-    return function() {
-      let t = seed += 0x6D2B79F5;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
+  const PAGE_SIZE = 15;
+  let currentPage = 1;
+  let currentData = [];
+  let compChart, wardChart;
 
   function scoreRow(r) {
     const raw =
@@ -270,7 +327,6 @@
       2.40 * r.Missed_Break_Ratio +
       0.08 * r.Weeks_Since_Annual_Leave;
 
-    // Logistic transform to 0-100% probability band
     const prob = 1 / (1 + Math.exp(-(raw - 5.2) * 0.72));
     const contributions = [
       { name: "back-to-back night shifts", val: 0.55 * r.Consecutive_Nights, action: "Swap 1 consecutive night" },
@@ -296,30 +352,52 @@
     };
   }
 
-  function generateSyntheticRoster(n = 320) {
-    const rng = mulberry32(42);
+  function generateSyntheticRoster(n = 360) {
     const wards = ["Acute Med", "A&E", "Surgical", "ITU"];
     const rows = [];
     for (let i = 1; i <= n; i++) {
       rows.push(scoreRow({
-        Staff_Code: "WARD_ID_" + String(i).padStart(3, "0"),
-        Ward: wards[Math.floor(rng() * wards.length)],
-        Consecutive_Nights: Math.floor(rng() * 6),
-        Short_Turnarounds_14d: Math.floor(rng() * 5),
-        Unpaid_Overtime_Hrs: +(rng() * 14).toFixed(1),
-        Last_Min_Swaps_30d: Math.floor(rng() * 6),
-        Missed_Break_Ratio: +(rng() * 0.85).toFixed(2),
-        Weeks_Since_Annual_Leave: 1 + Math.floor(rng() * 19)
+        Staff_Code: "Staff_Code_" + String(i).padStart(3, "0"),
+        Ward: wards[Math.floor(Math.random() * wards.length)],
+        Consecutive_Nights: Math.floor(Math.random() * 6),
+        Short_Turnarounds_14d: Math.floor(Math.random() * 5),
+        Unpaid_Overtime_Hrs: +(Math.random() * 14).toFixed(1),
+        Last_Min_Swaps_30d: Math.floor(Math.random() * 6),
+        Missed_Break_Ratio: +(Math.random() * 0.85).toFixed(2),
+        Weeks_Since_Annual_Leave: 1 + Math.floor(Math.random() * 19)
       }));
     }
     return rows;
   }
 
-  let currentData = generateSyntheticRoster();
-  let compChart, wardChart;
+  function downloadSampleCSV() {
+    const rows = generateSyntheticRoster(360);
+    const headers = [
+      "Staff_Code",
+      "Ward",
+      "Consecutive_Nights",
+      "Short_Turnarounds_14d",
+      "Unpaid_Overtime_Hrs",
+      "Last_Min_Swaps_30d",
+      "Missed_Break_Ratio",
+      "Weeks_Since_Annual_Leave"
+    ];
+    const csvLines = [headers.join(",")];
+    rows.forEach(r => {
+      csvLines.push(headers.map(h => r[h]).join(","));
+    });
+    const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "sample_nhs_rota_360_rows.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
 
   function renderAll() {
-    // KPIs
     const total = currentData.length;
     const red = currentData.filter(d => d.Band_Class === "red").length;
     const amber = currentData.filter(d => d.Band_Class === "amber").length;
@@ -327,14 +405,12 @@
     document.getElementById("kpiRed").textContent = red;
     document.getElementById("kpiAmber").textContent = amber;
 
-    // Ward Filter Options
     const wards = [...new Set(currentData.map(d => d.Ward))].sort();
     const filterEl = document.getElementById("wardFilter");
     const prevVal = filterEl.value;
     filterEl.innerHTML = '<option value="All">All Wards</option>' + wards.map(w => `<option value="${w}">${w}</option>`).join("");
     if (wards.includes(prevVal)) filterEl.value = prevVal;
 
-    // Comparison Chart (Before vs After illustrative shadow pilot)
     if (compChart) compChart.destroy();
     compChart = new Chart(document.getElementById("comparisonChart"), {
       type: "bar",
@@ -353,7 +429,6 @@
       }
     });
 
-    // Ward Risk Chart with Small-Number Suppression (<5 -> 0)
     const suppress = n => (n > 0 && n < 5) ? 0 : n;
     const greenCounts = wards.map(w => suppress(currentData.filter(d => d.Ward === w && d.Band_Class === "green").length));
     const amberCounts = wards.map(w => suppress(currentData.filter(d => d.Ward === w && d.Band_Class === "amber").length));
@@ -378,29 +453,56 @@
       }
     });
 
+    currentPage = 1;
     renderTable();
   }
 
   function renderTable() {
-    const selected = document.getElementById("wardFilter").value;
-    const filtered = (selected === "All" ? currentData : currentData.filter(d => d.Ward === selected))
-      .slice()
-      .sort((a, b) => b.Risk_Prob - a.Risk_Prob)
-      .slice(0, 15);
+    const selectedWard = document.getElementById("wardFilter").value;
+    const selectedRisk = document.getElementById("riskFilter").value;
 
-    document.getElementById("actionTableBody").innerHTML = filtered.map(r => `
-      <tr>
-        <td><strong>${r.Staff_Code}</strong></td>
-        <td>${r.Ward}</td>
-        <td><span class="band ${r.Band_Class}">${r.Risk_Band}</span></td>
-        <td>${(r.Risk_Prob * 100).toFixed(1)}%</td>
-        <td>${r.Top_Reason}</td>
-        <td>${r.Nudge}</td>
-      </tr>
-    `).join("");
+    const filtered = currentData
+      .filter(d => selectedWard === "All" || d.Ward === selectedWard)
+      .filter(d => selectedRisk === "All" || d.Band_Class === selectedRisk)
+      .slice()
+      .sort((a, b) => b.Risk_Prob - a.Risk_Prob);
+
+    const totalItems = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+    if (pageRows.length === 0) {
+      document.getElementById("actionTableBody").innerHTML =
+        '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:20px;">No entries match the selected filters.</td></tr>';
+      document.getElementById("pageInfo").textContent = "Showing 0–0 of 0 entries";
+    } else {
+      document.getElementById("actionTableBody").innerHTML = pageRows.map(r => `
+        <tr>
+          <td><strong>${r.Staff_Code}</strong></td>
+          <td>${r.Ward}</td>
+          <td><span class="band ${r.Band_Class}">${r.Risk_Band}</span></td>
+          <td>${(r.Risk_Prob * 100).toFixed(1)}%</td>
+          <td>${r.Top_Reason}</td>
+          <td>${r.Nudge}</td>
+        </tr>
+      `).join("");
+      document.getElementById("pageInfo").textContent =
+        `Showing ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, totalItems)} of ${totalItems} entries`;
+    }
+
+    const slider = document.getElementById("pageSlider");
+    slider.min = 1;
+    slider.max = totalPages;
+    slider.value = currentPage;
+    document.getElementById("pageLabel").textContent = `Page ${currentPage} / ${totalPages}`;
+    document.getElementById("prevPageBtn").disabled = currentPage <= 1;
+    document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
   }
 
-  // Tab switching
+  // Event listeners
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -412,9 +514,13 @@
     });
   });
 
-  document.getElementById("wardFilter").addEventListener("change", renderTable);
+  document.getElementById("wardFilter").addEventListener("change", () => { currentPage = 1; renderTable(); });
+  document.getElementById("riskFilter").addEventListener("change", () => { currentPage = 1; renderTable(); });
+  document.getElementById("pageSlider").addEventListener("input", (e) => { currentPage = parseInt(e.target.value, 10); renderTable(); });
+  document.getElementById("prevPageBtn").addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderTable(); } });
+  document.getElementById("nextPageBtn").addEventListener("click", () => { currentPage++; renderTable(); });
+  document.getElementById("downloadSampleBtn").addEventListener("click", downloadSampleCSV);
 
-  // Local CSV Parser (Safe Settings: runs 100% in browser)
   document.getElementById("csvUpload").addEventListener("change", function(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -446,6 +552,7 @@
     reader.readAsText(file);
   });
 
+  currentData = generateSyntheticRoster(360);
   renderAll();
 </script>
 </body>
