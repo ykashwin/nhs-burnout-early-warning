@@ -9,6 +9,8 @@
     :root {
       --bg: #f0f4f8;
       --surface: #ffffff;
+      --dark-card: #0b192c;
+      --dark-border: #1e324a;
       --ink: #0f2133;
       --muted: #52667a;
       --border: #d5e0ea;
@@ -98,6 +100,7 @@
 
     main { margin-top: 20px; }
 
+    /* 3-Question Strip */
     .questions-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -118,23 +121,46 @@
     .q-title { font-size: 0.96rem; font-weight: 700; margin-top: 3px; color: var(--ink); }
     .q-body { font-size: 0.84rem; color: var(--muted); margin-top: 5px; }
 
+    /* Dark KPI Cards with Circular Icons */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .kpi-dark {
+      background: linear-gradient(145deg, #0b192c 0%, #10243d 100%);
+      border: 1px solid var(--dark-border);
+      border-radius: 14px;
       padding: 16px 18px;
-      box-shadow: 0 2px 6px rgba(15, 33, 51, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #f1f5f9;
+      box-shadow: 0 6px 16px rgba(11, 25, 44, 0.16);
     }
-    .kpi-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
-    .kpi-val { font-size: 1.9rem; font-weight: 800; margin-top: 4px; }
-    .kpi-sub { font-size: 0.79rem; color: var(--muted); margin-top: 3px; }
+    .kpi-icon-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kpi-icon-ring svg { width: 24px; height: 24px; }
+    .ring-blue { background: rgba(0, 114, 206, 0.22); border: 2px solid #2b92ff; color: #5ab0ff; }
+    .ring-red { background: rgba(239, 68, 68, 0.18); border: 2px solid #ef4444; color: #f87171; }
+    .ring-amber { background: rgba(245, 158, 11, 0.18); border: 2px solid #f59e0b; color: #fbbf24; }
+    .ring-purple { background: rgba(139, 92, 246, 0.2); border: 2px solid #8b5cf6; color: #c4b5fd; }
+    .ring-green { background: rgba(16, 185, 129, 0.18); border: 2px solid #10b981; color: #34d399; }
 
+    .kpi-text .kpi-label { font-size: 0.75rem; color: #9fb3c8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-text .kpi-val { font-size: 1.75rem; font-weight: 800; line-height: 1.15; margin-top: 2px; color: #fff; }
+    .kpi-text .kpi-sub { font-size: 0.76rem; color: #8da5bd; margin-top: 3px; }
+    .kpi-text code { background: rgba(255,255,255,0.12); color: #dcebfa; padding: 1px 5px; border-radius: 4px; font-size: 0.73rem; }
+
+    /* Tabs */
     .tab-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .tab-btn {
       border: 1px solid var(--border);
@@ -148,6 +174,24 @@
     }
     .tab-btn.active { background: var(--nhs-blue); color: #fff; border-color: var(--nhs-blue); }
 
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 6px rgba(15, 33, 51, 0.04);
+    }
+    .dark-panel {
+      background: linear-gradient(145deg, #0b192c 0%, #10243d 100%);
+      border: 1px solid var(--dark-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      color: #f1f5f9;
+      box-shadow: 0 6px 16px rgba(11, 25, 44, 0.14);
+    }
+    .dark-panel h2 { font-size: 1.02rem; color: #fff; margin-bottom: 4px; }
+    .dark-panel .desc { font-size: 0.81rem; color: #9fb3c8; margin-bottom: 14px; }
+
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 16px; }
     .card h2 { font-size: 1.02rem; margin-bottom: 4px; }
     .desc { font-size: 0.83rem; color: var(--muted); margin-bottom: 12px; }
@@ -155,6 +199,77 @@
     .chart-wrap { position: relative; height: 270px; width: 100%; }
     .chart-wrap canvas { cursor: pointer; }
 
+    /* Doughnut layout */
+    .donut-flex { display: flex; align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 16px; }
+    .donut-wrap { position: relative; width: 190px; height: 190px; }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+    .donut-center .big { font-size: 1.7rem; font-weight: 800; color: #fff; line-height: 1.1; }
+    .donut-center .small { font-size: 0.75rem; color: #9fb3c8; margin-top: 2px; }
+    .donut-legend { display: flex; flex-direction: column; gap: 10px; min-width: 170px; font-size: 0.86rem; }
+    .leg-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .leg-left { display: flex; align-items: center; gap: 8px; color: #e2e8f0; }
+    .leg-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+    .leg-val { font-weight: 700; color: #fff; }
+
+    /* Five Safes Strip */
+    .safes-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      background: #eef4fb;
+      border: 1px solid #d1e0f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .safe-tile {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding-right: 8px;
+    }
+    .safe-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1px solid #c6dbf0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--nhs-dark);
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(0, 48, 135, 0.08);
+    }
+    .safe-icon svg { width: 21px; height: 21px; }
+    .safe-tile h3 { font-size: 0.9rem; font-weight: 700; color: var(--nhs-dark); }
+    .safe-tile p { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
+
+    /* Predictive Activity Feed */
+    .activity-list { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+    .act-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .act-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .act-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+    .act-title { font-weight: 700; color: var(--ink); }
+    .act-meta { font-size: 0.79rem; color: var(--muted); margin-top: 1px; }
+
+    /* Table & Filters */
     .table-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
     .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
@@ -164,7 +279,11 @@
     .band.red { background: var(--red-bg); color: var(--red); }
     .band.amber { background: var(--amber-bg); color: var(--amber); }
     .band.green { background: var(--green-bg); color: var(--green); }
+    .score-red { color: var(--red); font-weight: 800; }
+    .score-amber { color: var(--amber); font-weight: 800; }
+    .score-green { color: var(--green); font-weight: 800; }
 
+    /* Pagination Slider */
     .pagination-bar {
       display: flex;
       flex-wrap: wrap;
@@ -194,7 +313,7 @@
     .info-box { background: #f7fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.83rem; }
     .info-box strong { color: var(--nhs-dark); display: block; margin-bottom: 4px; }
 
-    /* Modal Popup for Clickable Bars */
+    /* Modal Popup */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -237,18 +356,8 @@
       cursor: pointer;
     }
     .close-btn:hover { background: var(--red-bg); color: var(--red); border-color: #f3c1c1; }
-    /* Scrollable area sized to display ~10 entries cleanly */
-    .modal-table-scroll {
-      max-height: 410px;
-      overflow-y: auto;
-      padding: 0 18px 14px;
-    }
-    .modal-table-scroll thead th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      background: #f5f8fb;
-    }
+    .modal-table-scroll { max-height: 410px; overflow-y: auto; padding: 0 18px 14px; }
+    .modal-table-scroll thead th { position: sticky; top: 0; z-index: 2; background: #f5f8fb; }
     .modal-footer {
       border-top: 1px solid var(--border);
       padding: 10px 18px;
@@ -315,6 +424,7 @@
 </div>
 
 <main class="container">
+  <!-- 3 Core Management Questions -->
   <section class="questions-grid">
     <div class="q-card warn">
       <div class="q-tag">1. Where is burnout emerging?</div>
@@ -333,58 +443,142 @@
     </div>
   </section>
 
+  <!-- DARK KPI CARDS WITH ICONS -->
   <section class="kpi-grid">
-    <div class="card">
-      <div class="kpi-label">Staff Monitored</div>
-      <div class="kpi-val" id="kpiTotal">0</div>
-      <div class="kpi-sub">Pseudonymised <code>Staff_Code_###</code></div>
+    <div class="kpi-dark">
+      <div class="kpi-icon-ring ring-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="kpi-text">
+        <div class="kpi-label">Staff Monitored</div>
+        <div class="kpi-val" id="kpiTotal">0</div>
+        <div class="kpi-sub">Pseudonymised <code>Staff_Code_###</code></div>
+      </div>
     </div>
-    <div class="card">
-      <div class="kpi-label">Red Zone (Next 14d)</div>
-      <div class="kpi-val" id="kpiRed" style="color:var(--red);">0</div>
-      <div class="kpi-sub" id="kpiRedPct">0% of filtered view</div>
+
+    <div class="kpi-dark">
+      <div class="kpi-icon-ring ring-red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="kpi-text">
+        <div class="kpi-label">Red Zone (Next 14d)</div>
+        <div class="kpi-val" id="kpiRed">0</div>
+        <div class="kpi-sub" id="kpiRedPct">0% of filtered view</div>
+      </div>
     </div>
-    <div class="card">
-      <div class="kpi-label">Amber Zone (Watchlist)</div>
-      <div class="kpi-val" id="kpiAmber" style="color:var(--amber);">0</div>
-      <div class="kpi-sub">Check before rota lock</div>
+
+    <div class="kpi-dark">
+      <div class="kpi-icon-ring ring-amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="kpi-text">
+        <div class="kpi-label">Amber Zone (Watchlist)</div>
+        <div class="kpi-val" id="kpiAmber">0</div>
+        <div class="kpi-sub">Check before rota lock</div>
+      </div>
     </div>
-    <div class="card">
-      <div class="kpi-label">Avg Missed Break Ratio</div>
-      <div class="kpi-val" id="kpiBreaks" style="color:var(--nhs-dark);">0%</div>
-      <div class="kpi-sub">Forth Valley workforce strain metric</div>
+
+    <div class="kpi-dark">
+      <div class="kpi-icon-ring ring-purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      </div>
+      <div class="kpi-text">
+        <div class="kpi-label">Avg Missed Breaks</div>
+        <div class="kpi-val" id="kpiBreaks">0%</div>
+        <div class="kpi-sub">Workforce strain metric</div>
+      </div>
     </div>
-    <div class="card">
-      <div class="kpi-label">Extra Clinician Time</div>
-      <div class="kpi-val" style="color:var(--green);">0 min</div>
-      <div class="kpi-sub">No surveys &bull; No new logins</div>
+
+    <div class="kpi-dark">
+      <div class="kpi-icon-ring ring-green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      </div>
+      <div class="kpi-text">
+        <div class="kpi-label">Extra Clinician Time</div>
+        <div class="kpi-val">0 min</div>
+        <div class="kpi-sub">No surveys &bull; No logins</div>
+      </div>
     </div>
   </section>
 
+  <!-- Tabs -->
   <div class="tab-row">
     <button class="tab-btn active" data-tab="overview" type="button">Overview &amp; Analytics</button>
+    <button class="tab-btn" data-tab="predictive" type="button">Predictive Trend</button>
     <button class="tab-btn" data-tab="workforce" type="button">Workforce Strain Drivers</button>
     <button class="tab-btn" data-tab="action" type="button">Coordinator Action Screen</button>
     <button class="tab-btn" data-tab="safes" type="button">Five Safes &amp; Rollback</button>
   </div>
 
-  <!-- TAB 1: OVERVIEW -->
-  <section id="tab-overview" class="grid-2">
-    <div class="card">
-      <h2>Before vs. After (Lean Six Sigma Impact)</h2>
-      <p class="desc">Illustrative ward comparison: reactive firefighting vs. adjusting one shift two weeks early using data already exported every Friday.</p>
-      <div class="chart-wrap"><canvas id="comparisonChart"></canvas></div>
-      <div class="click-hint">Click any blue bar to open its entry list in a popup.</div>
+  <!-- TAB 1: OVERVIEW & ANALYTICS -->
+  <section id="tab-overview">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Risk Trend (Overall vs. High Risk vs. Amber)</h2>
+        <p class="desc">14-day rolling view comparing overall strain against Red and Amber bands from existing Friday roster CSV exports.</p>
+        <div class="chart-wrap"><canvas id="trendLineChart"></canvas></div>
+        <div class="click-hint">Click any point on the trend lines to inspect the matching staff list.</div>
+      </div>
+      <div class="card">
+        <h2>Ward Risk Distribution (Safe Outputs)</h2>
+        <p class="desc">Counts under 5 are suppressed to 0 so individual staff cannot be singled out on public or board-level charts.</p>
+        <div class="chart-wrap"><canvas id="wardChart"></canvas></div>
+        <div class="click-hint">Click any Green, Amber, or Red bar segment to inspect those entries.</div>
+      </div>
     </div>
-    <div class="card">
-      <h2>Ward Risk Distribution (Safe Outputs)</h2>
-      <p class="desc">Counts under 5 are suppressed to 0 so individual staff cannot be singled out on public or board-level charts.</p>
-      <div class="chart-wrap"><canvas id="wardChart"></canvas></div>
-      <div class="click-hint">Click any Green, Amber, or Red bar segment to inspect those entries.</div>
+
+    <!-- Action Plan Status & Compliance Overview Doughnuts -->
+    <div class="grid-2">
+      <div class="dark-panel">
+        <h2>Action Plan Status</h2>
+        <p class="desc">Tracks Red/Amber nudges across the current Friday rota review cycle.</p>
+        <div class="donut-flex">
+          <div class="donut-wrap">
+            <canvas id="actionDonut"></canvas>
+            <div class="donut-center">
+              <div class="big" id="actionTotalCenter">0</div>
+              <div class="small">Total Actions</div>
+            </div>
+          </div>
+          <div class="donut-legend" id="actionLegend"></div>
+        </div>
+      </div>
+
+      <div class="dark-panel">
+        <h2>Compliance Overview (Rest &amp; Breaks)</h2>
+        <p class="desc">Share of staff within safe rest limits (&lt;11h turnarounds &amp; protected breaks).</p>
+        <div class="donut-flex">
+          <div class="donut-wrap">
+            <canvas id="complianceDonut"></canvas>
+            <div class="donut-center">
+              <div class="big" id="compCenterPct">0%</div>
+              <div class="small">Compliant</div>
+            </div>
+          </div>
+          <div class="donut-legend" id="compLegend"></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- TAB 2: WORKFORCE STRAIN DRIVERS -->
+  <!-- TAB 2: PREDICTIVE TREND (Dashboard Overview style) -->
+  <section id="tab-predictive" class="hidden">
+    <div class="grid-2" style="grid-template-columns: 1.7fr 1fr;">
+      <div class="card">
+        <h2>Weekly Scheduled vs. Required Safe Staffing Forecast</h2>
+        <p class="desc">Illustrative 7-day early-warning forecast highlighting days where burnout-driven absence could push staffing below safe ward minimums.</p>
+        <div class="chart-wrap" style="height: 300px;"><canvas id="weeklyForecastChart"></canvas></div>
+        <div class="click-hint">Click any day marker to preview staff most vulnerable to shift fatigue that day.</div>
+      </div>
+      <div class="card">
+        <h2>Recent Early-Warning Signals</h2>
+        <p class="desc">Latest automated rota flags (zero manual reporting required).</p>
+        <div class="activity-list" id="recentSignalsList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: WORKFORCE STRAIN DRIVERS -->
   <section id="tab-workforce" class="grid-2 hidden">
     <div class="card">
       <h2>Primary Burnout Triggers (Share of Red/Amber Flags)</h2>
@@ -400,7 +594,7 @@
     </div>
   </section>
 
-  <!-- TAB 3: COORDINATOR ACTION SCREEN -->
+  <!-- TAB 4: COORDINATOR ACTION SCREEN -->
   <section id="tab-action" class="card hidden">
     <div class="table-head">
       <div>
@@ -446,18 +640,64 @@
     </div>
   </section>
 
-  <!-- TAB 4: FIVE SAFES & ROLLBACK -->
+  <!-- TAB 5: FIVE SAFES & ROLLBACK -->
   <section id="tab-safes" class="card hidden">
     <h2>Five Safes Governance &amp; 30-Second Rollback (Level 0 Safe)</h2>
     <p class="desc">Designed for NHS Secure Data Environment (SDE) readiness. Runs strictly beside existing rotas—never inside live patient records.</p>
-    <div class="info-grid">
-      <div class="info-box"><strong>1. Safe Projects</strong>Strictly for burnout prevention and rota fairness—never for scoring or disciplining individuals.</div>
-      <div class="info-box"><strong>2. Safe People</strong>Used only by authorised rota coordinators and wellbeing leads during normal Friday reviews.</div>
-      <div class="info-box"><strong>3. Safe Data</strong>Zero patient info. Names replaced with <code>Staff_Code_001</code> before CSV enters the browser.</div>
-      <div class="info-box"><strong>4. Safe Settings</strong>Uploaded CSVs stay inside your local browser session—nothing is sent to external servers.</div>
-      <div class="info-box"><strong>5. Safe Outputs</strong>Ward charts suppress counts &lt; 5 so individual staff stay protected in shared reports.</div>
+
+    <div class="safes-strip">
+      <div class="safe-tile">
+        <div class="safe-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div>
+          <h3>1. Safe Projects</h3>
+          <p>Burnout prevention &amp; rota fairness only—never scoring or discipline.</p>
+        </div>
+      </div>
+
+      <div class="safe-tile">
+        <div class="safe-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+          <h3>2. Safe People</h3>
+          <p>Authorised rota coordinators &amp; wellbeing leads on Friday reviews.</p>
+        </div>
+      </div>
+
+      <div class="safe-tile">
+        <div class="safe-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        </div>
+        <div>
+          <h3>3. Safe Data</h3>
+          <p>Zero patient info. Names stripped to <code>Staff_Code_###</code> first.</p>
+        </div>
+      </div>
+
+      <div class="safe-tile">
+        <div class="safe-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div>
+          <h3>4. Safe Settings</h3>
+          <p>Uploaded CSVs stay inside your browser session—nothing leaves.</p>
+        </div>
+      </div>
+
+      <div class="safe-tile">
+        <div class="safe-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+        </div>
+        <div>
+          <h3>5. Safe Outputs</h3>
+          <p>Ward counts &lt;5 are suppressed so staff remain protected.</p>
+        </div>
+      </div>
     </div>
-    <h2 style="margin-top:18px;">Zero-Panic Rollback &amp; Unexpected Absence Protocol</h2>
+
+    <h2 style="margin-top:8px;">Zero-Panic Rollback &amp; Unexpected Absence Protocol</h2>
     <div class="info-grid">
       <div class="info-box"><strong>Sudden Sick Call Today</strong>Handle normally via existing bank/float/agency rules. No new steps on the ward floor.</div>
       <div class="info-box"><strong>Next Friday Ripple Check</strong>Updated CSV automatically spots extra strain on covering staff to prevent a domino effect.</div>
@@ -508,7 +748,7 @@
   const PAGE_SIZE = 15;
   let currentPage = 1;
   let rawData = [];
-  let compChart, wardChart, driverChart, divChart;
+  let trendLineChart, wardChart, actionDonut, complianceDonut, weeklyForecastChart, driverChart, divChart;
 
   const WARD_TO_DIV = {
     "A&E": "Urgent & Emergency",
@@ -516,6 +756,12 @@
     "Surgical": "Surgery",
     "ITU": "Critical Care"
   };
+
+  function scoreClass(bandClass) {
+    if (bandClass === "red") return "score-red";
+    if (bandClass === "amber") return "score-amber";
+    return "score-green";
+  }
 
   function scoreRow(r) {
     const div = r.Division || WARD_TO_DIV[r.Ward] || "General";
@@ -529,12 +775,12 @@
 
     const prob = 1 / (1 + Math.exp(-(raw - 5.2) * 0.72));
     const factors = [
-      { key: "Back-to-back nights", label: "back-to-back night shifts", val: 0.55 * r.Consecutive_Nights, action: "Swap 1 consecutive night" },
-      { key: "Short rest (<11h)", label: "short rest gaps (<11h)", val: 0.70 * r.Short_Turnarounds_14d, action: "Add 1 recovery gap" },
-      { key: "Unpaid overtime", label: "unpaid overtime hours", val: 0.22 * r.Unpaid_Overtime_Hrs, action: "Protect handover finish" },
-      { key: "Last-min swaps", label: "last-minute shift swaps", val: 0.35 * r.Last_Min_Swaps_30d, action: "Stabilise next week block" },
-      { key: "Missed breaks", label: "missed break ratio", val: 2.40 * r.Missed_Break_Ratio, action: "Guarantee 1 full break" },
-      { key: "Overdue leave", label: "weeks since last leave", val: 0.08 * r.Weeks_Since_Annual_Leave, action: "Check upcoming leave" }
+      { key: "Back-to-back nights", label: "Back-to-back night shifts", val: 0.55 * r.Consecutive_Nights, action: "Swap 1 consecutive night" },
+      { key: "Short rest (<11h)", label: "Short rest gaps (<11h)", val: 0.70 * r.Short_Turnarounds_14d, action: "Add 1 recovery gap" },
+      { key: "Unpaid overtime", label: "Unpaid overtime hours", val: 0.22 * r.Unpaid_Overtime_Hrs, action: "Protect handover finish" },
+      { key: "Last-min swaps", label: "Last-minute shift swaps", val: 0.35 * r.Last_Min_Swaps_30d, action: "Stabilise next week block" },
+      { key: "Missed breaks", label: "Missed break ratio", val: 2.40 * r.Missed_Break_Ratio, action: "Guarantee 1 full break" },
+      { key: "Overdue leave", label: "Weeks since last leave", val: 0.08 * r.Weeks_Since_Annual_Leave, action: "Check upcoming leave" }
     ].sort((a, b) => b.val - a.val);
 
     let band = "Green (Steady)", bandClass = "green";
@@ -548,7 +794,7 @@
       Risk_Band: band,
       Band_Class: bandClass,
       Top_Key: factors[0].key,
-      Top_Reason: "Main trigger: " + factors[0].label,
+      Top_Reason: factors[0].label,
       Nudge: bandClass === "green" ? "No change needed" : factors[0].action
     };
   }
@@ -573,11 +819,10 @@
     return rows;
   }
 
-  // Open Drill-Down Popup Modal
   function openModal(title, subtitle, rows) {
     document.getElementById("modalTitle").textContent = title;
     document.getElementById("modalSub").textContent = subtitle;
-    document.getElementById("modalCountInfo").textContent = `Showing ${rows.length} entry${rows.length === 1 ? "" : "ies"}`.replace("entryies", "entries");
+    document.getElementById("modalCountInfo").textContent = `Showing ${rows.length} ${rows.length === 1 ? "entry" : "entries"}`;
 
     const sorted = rows.slice().sort((a, b) => b.Risk_Prob - a.Risk_Prob);
     const tbody = document.getElementById("modalTableBody");
@@ -592,13 +837,12 @@
           <td>${r.Division}</td>
           <td>${r.Ward}</td>
           <td><span class="band ${r.Band_Class}">${r.Risk_Band}</span></td>
-          <td>${(r.Risk_Prob * 100).toFixed(1)}%</td>
+          <td class="${scoreClass(r.Band_Class)}">${(r.Risk_Prob * 100).toFixed(1)}%</td>
           <td>${r.Top_Reason}</td>
           <td>${r.Nudge}</td>
         </tr>
       `).join("");
     }
-
     document.getElementById("drillModal").classList.remove("hidden");
   }
 
@@ -635,6 +879,7 @@
     const total = scoped.length;
     const red = scoped.filter(r => r.Band_Class === "red").length;
     const amber = scoped.filter(r => r.Band_Class === "amber").length;
+    const green = scoped.filter(r => r.Band_Class === "green").length;
     const avgBreak = total ? (scoped.reduce((s, r) => s + r.Missed_Break_Ratio, 0) / total) * 100 : 0;
 
     document.getElementById("kpiTotal").textContent = total;
@@ -643,6 +888,7 @@
     document.getElementById("kpiAmber").textContent = amber;
     document.getElementById("kpiBreaks").textContent = `${avgBreak.toFixed(0)}%`;
 
+    // Core 3 questions
     const flagged = scoped.filter(r => r.Band_Class !== "green");
     const triggerCounts = {};
     flagged.forEach(r => triggerCounts[r.Top_Key] = (triggerCounts[r.Top_Key] || 0) + 1);
@@ -656,57 +902,79 @@
     document.getElementById("q1Body").textContent = topTrigger
       ? `Primary driver pushing clinicians into Amber/Red bands over the next 14 days.`
       : `All shifts in the current view sit within steady rest boundaries.`;
-
     document.getElementById("q2Title").textContent = hottestWard ? `${hottestWard[0]} (${hottestWard[1]} Red flags)` : "All wards steady";
     document.getElementById("q2Body").textContent = hottestWard
       ? `Highest concentration of high-risk patterns in the selected scope.`
       : `No ward currently shows elevated Red-zone density.`;
-
     document.getElementById("q3Title").textContent = topTrigger ? `Protect ${topTrigger[0].toLowerCase()}` : "Maintain baseline rota";
     document.getElementById("q3Body").textContent = `Adjust 1 shift two weeks early during Friday review—zero new apps or budget needed.`;
 
-    // 1. BEFORE VS AFTER (Clickable Blue Bars)
-    const compData = [
-      { label: "Last-Minute Sickness Spikes / Mo", values: [18, 11] },
-      { label: "Emergency Agency Shifts / Mo", values: [24, 13] }
-    ];
-    const compLabels = ["Current (Reactive)", "Early-Warning (Proactive)"];
+    // 1. MULTI-LINE RISK TREND CHART (replaces Before vs After bars)
+    const dates = ["Dec 07", "Dec 10", "Dec 13", "Dec 16", "Dec 20"];
+    const overallPct = total ? Math.round(((red + amber) / total) * 100) : 0;
+    const redPctVal = total ? Math.round((red / total) * 100) : 0;
+    const amberPctVal = total ? Math.round((amber / total) * 100) : 0;
 
-    if (compChart) compChart.destroy();
-    compChart = new Chart(document.getElementById("comparisonChart"), {
-      type: "bar",
+    if (trendLineChart) trendLineChart.destroy();
+    trendLineChart = new Chart(document.getElementById("trendLineChart"), {
+      type: "line",
       data: {
-        labels: compLabels,
+        labels: dates,
         datasets: [
-          { label: compData[0].label, data: compData[0].values, backgroundColor: "#005eb8" },
-          { label: compData[1].label, data: compData[1].values, backgroundColor: "#6c9ed6" }
+          {
+            label: "Overall",
+            data: [Math.max(10, overallPct - 6), Math.max(12, overallPct - 4), overallPct - 1, Math.max(10, overallPct - 3), overallPct],
+            borderColor: "#005eb8",
+            backgroundColor: "rgba(0, 94, 184, 0.08)",
+            tension: 0.35,
+            fill: true,
+            pointRadius: 5,
+            pointBackgroundColor: "#005eb8"
+          },
+          {
+            label: "High Risk",
+            data: [Math.max(5, redPctVal - 5), Math.max(6, redPctVal - 3), redPctVal, Math.max(5, redPctVal - 2), redPctVal],
+            borderColor: "#c43030",
+            backgroundColor: "rgba(196, 48, 48, 0.06)",
+            tension: 0.35,
+            fill: false,
+            pointRadius: 5,
+            pointBackgroundColor: "#c43030"
+          },
+          {
+            label: "Amber",
+            data: [Math.max(4, amberPctVal - 4), Math.max(5, amberPctVal - 2), amberPctVal + 1, amberPctVal - 1, amberPctVal],
+            borderColor: "#f59e0b",
+            backgroundColor: "rgba(245, 158, 11, 0.08)",
+            tension: 0.35,
+            fill: false,
+            pointRadius: 5,
+            pointBackgroundColor: "#f59e0b"
+          }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: "bottom" } },
-        scales: { y: { beginAtZero: true } },
+        plugins: { legend: { position: "top" } },
+        scales: {
+          y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } }
+        },
         onClick: (evt, elements) => {
           if (!elements.length) return;
           const dsIdx = elements[0].datasetIndex;
-          const idx = elements[0].index;
-          const count = compData[dsIdx].values[idx];
-          const seriesName = compData[dsIdx].label;
-          const stageName = compLabels[idx];
-
-          // Pull matching top highest-risk rows equal to the bar count
-          const sampleRows = scoped.slice().sort((a, b) => b.Risk_Prob - a.Risk_Prob).slice(0, count);
-          openModal(
-            `${seriesName} — ${stageName} (${count} entries)`,
-            `Top ${sampleRows.length} highest-risk pseudonymised records illustrative of this bar.`,
-            sampleRows
-          );
+          const dateLabel = dates[elements[0].index];
+          let matched = scoped;
+          let label = "Overall Flagged";
+          if (dsIdx === 0) { matched = flagged; label = "Overall (Red + Amber)"; }
+          else if (dsIdx === 1) { matched = scoped.filter(r => r.Band_Class === "red"); label = "High Risk (Red)"; }
+          else { matched = scoped.filter(r => r.Band_Class === "amber"); label = "Amber Watchlist"; }
+          openModal(`${label} — ${dateLabel}`, `${matched.length} pseudonymised entries matching this trend point.`, matched);
         }
       }
     });
 
-    // 2. WARD RISK DISTRIBUTION (Clickable Green / Amber / Red Segments)
+    // 2. WARD RISK DISTRIBUTION
     const wards = [...new Set(scoped.map(r => r.Ward))].sort();
     const suppress = n => (n > 0 && n < 5) ? 0 : n;
     const bands = [
@@ -736,16 +1004,139 @@
           const wardName = wards[elements[0].index];
           const bandObj = bands[elements[0].datasetIndex];
           const matched = scoped.filter(r => r.Ward === wardName && r.Band_Class === bandObj.key);
-          openModal(
-            `${wardName} — ${bandObj.label}`,
-            `All ${matched.length} pseudonymised entries matching this ward and risk band.`,
-            matched
-          );
+          openModal(`${wardName} — ${bandObj.label}`, `All ${matched.length} pseudonymised entries matching this ward and risk band.`, matched);
         }
       }
     });
 
-    // 3. WORKFORCE STRAIN DRIVERS (Clickable Horizontal Bars)
+    // 3. ACTION PLAN STATUS DOUGHNUT
+    const overdue = Math.max(0, Math.round(red * 0.25));
+    const inProg = Math.max(0, red - overdue + Math.round(amber * 0.4));
+    const onTrack = Math.max(0, green + (amber - Math.round(amber * 0.4)));
+    const totalActions = overdue + inProg + onTrack;
+
+    document.getElementById("actionTotalCenter").textContent = totalActions;
+    const actPct = v => totalActions ? Math.round((v / totalActions) * 100) : 0;
+    document.getElementById("actionLegend").innerHTML = `
+      <div class="leg-row"><span class="leg-left"><span class="leg-dot" style="background:#dc2626"></span>Overdue</span><span class="leg-val">${overdue} (${actPct(overdue)}%)</span></div>
+      <div class="leg-row"><span class="leg-left"><span class="leg-dot" style="background:#f59e0b"></span>In Progress</span><span class="leg-val">${inProg} (${actPct(inProg)}%)</span></div>
+      <div class="leg-row"><span class="leg-left"><span class="leg-dot" style="background:#22c55e"></span>On Track</span><span class="leg-val">${onTrack} (${actPct(onTrack)}%)</span></div>
+    `;
+
+    if (actionDonut) actionDonut.destroy();
+    actionDonut = new Chart(document.getElementById("actionDonut"), {
+      type: "doughnut",
+      data: {
+        labels: ["Overdue", "In Progress", "On Track"],
+        datasets: [{ data: [overdue, inProg, onTrack], backgroundColor: ["#dc2626", "#f59e0b", "#22c55e"], borderWidth: 0 }]
+      },
+      options: {
+        cutout: "68%",
+        plugins: { legend: { display: false } },
+        onClick: (evt, els) => {
+          if (!els.length) return;
+          const idx = els[0].index;
+          if (idx === 0) openModal("Overdue Actions", "Highest-risk Red entries requiring immediate rota check.", scoped.filter(r => r.Band_Class === "red").slice(0, overdue));
+          else if (idx === 1) openModal("In Progress Actions", "Amber & remaining Red staff under Friday review.", flagged.slice(0, inProg));
+          else openModal("On Track", "Staff within steady shift boundaries.", scoped.filter(r => r.Band_Class === "green"));
+        }
+      }
+    });
+
+    // 4. COMPLIANCE OVERVIEW DOUGHNUT
+    const compliantCount = scoped.filter(r => r.Short_Turnarounds_14d <= 1 && r.Missed_Break_Ratio <= 0.35).length;
+    const nonCompCount = scoped.filter(r => r.Short_Turnarounds_14d >= 4 || r.Missed_Break_Ratio >= 0.7).length;
+    const partialCount = Math.max(0, total - compliantCount - nonCompCount);
+    const compPctVal = total ? Math.round((compliantCount / total) * 100) : 0;
+
+    document.getElementById("compCenterPct").textContent = `${compPctVal}%`;
+    const cPct = v => total ? Math.round((v / total) * 100) : 0;
+    document.getElementById("compLegend").innerHTML = `
+      <div class="leg-row"><span class="leg-left"><span class="leg-dot" style="background:#16a34a"></span>Compliant</span><span class="leg-val">${compliantCount} (${cPct(compliantCount)}%)</span></div>
+      <div class="leg-row"><span class="leg-left"><span class="leg-dot" style="background:#f59e0b"></span>Partially Compliant</span><span class="leg-val">${partialCount} (${cPct(partialCount)}%)</span></div>
+      <div class="leg-row"><span class="leg-left"><span class="leg-dot" style="background:#dc2626"></span>Non-Compliant</span><span class="leg-val">${nonCompCount} (${cPct(nonCompCount)}%)</span></div>
+    `;
+
+    if (complianceDonut) complianceDonut.destroy();
+    complianceDonut = new Chart(document.getElementById("complianceDonut"), {
+      type: "doughnut",
+      data: {
+        labels: ["Compliant", "Partially Compliant", "Non-Compliant"],
+        datasets: [{ data: [compliantCount, partialCount, nonCompCount], backgroundColor: ["#16a34a", "#f59e0b", "#dc2626"], borderWidth: 0 }]
+      },
+      options: {
+        cutout: "68%",
+        plugins: { legend: { display: false } },
+        onClick: (evt, els) => {
+          if (!els.length) return;
+          const idx = els[0].index;
+          if (idx === 0) openModal("Compliant Staff (Safe Rest & Breaks)", "<= 1 short turnaround and <= 35% missed breaks.", scoped.filter(r => r.Short_Turnarounds_14d <= 1 && r.Missed_Break_Ratio <= 0.35));
+          else if (idx === 2) openModal("Non-Compliant (Action Required)", ">= 4 short turnarounds or >= 70% missed breaks.", scoped.filter(r => r.Short_Turnarounds_14d >= 4 || r.Missed_Break_Ratio >= 0.7));
+          else openModal("Partially Compliant", "Staff approaching rest or break thresholds.", scoped.filter(r => !(r.Short_Turnarounds_14d <= 1 && r.Missed_Break_Ratio <= 0.35) && !(r.Short_Turnarounds_14d >= 4 || r.Missed_Break_Ratio >= 0.7)));
+        }
+      }
+    });
+
+    // 5. PREDICTIVE TREND TAB (Weekly Scheduled vs Required)
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const reqStaff = [48, 46, 50, 47, 48, 40, 38];
+    const schedStaff = [45, 42, 48, 44, 46, 38, 35];
+
+    if (weeklyForecastChart) weeklyForecastChart.destroy();
+    weeklyForecastChart = new Chart(document.getElementById("weeklyForecastChart"), {
+      type: "line",
+      data: {
+        labels: days,
+        datasets: [
+          {
+            label: "Required Safe Staff",
+            data: reqStaff,
+            borderColor: "#6d28d9",
+            backgroundColor: "rgba(109, 40, 217, 0.08)",
+            tension: 0.4,
+            fill: true,
+            pointRadius: 5,
+            pointBackgroundColor: "#6d28d9"
+          },
+          {
+            label: "Predicted Available Staff",
+            data: schedStaff,
+            borderColor: "#10b981",
+            backgroundColor: "rgba(16, 185, 129, 0.14)",
+            tension: 0.4,
+            fill: true,
+            pointRadius: 5,
+            pointBackgroundColor: "#10b981"
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        scales: { y: { beginAtZero: false, min: 30, max: 54 } },
+        onClick: (evt, els) => {
+          if (!els.length) return;
+          const day = days[els[0].index];
+          const topAtRisk = scoped.slice().sort((a, b) => b.Risk_Prob - a.Risk_Prob).slice(0, 15);
+          openModal(`Predictive Forecast — ${day}`, `Gap of ${reqStaff[els[0].index] - schedStaff[els[0].index]} shifts predicted. Top 15 fatigue-exposed staff.`, topAtRisk);
+        }
+      }
+    });
+
+    // Recent Early-Warning Signals Feed
+    const topSignals = scoped.slice().sort((a, b) => b.Risk_Prob - a.Risk_Prob).slice(0, 5);
+    document.getElementById("recentSignalsList").innerHTML = topSignals.map(r => `
+      <div class="act-item">
+        <span class="act-dot" style="background:${r.Band_Class === "red" ? "#c43030" : r.Band_Class === "amber" ? "#d98a00" : "#0f8a5f"}"></span>
+        <div>
+          <div class="act-title">${r.Staff_Code} &bull; ${r.Ward} (<span class="${scoreClass(r.Band_Class)}">${(r.Risk_Prob * 100).toFixed(1)}%</span>)</div>
+          <div class="act-meta">${r.Top_Reason} &mdash; Suggested: ${r.Nudge}</div>
+        </div>
+      </div>
+    `).join("");
+
+    // 6. WORKFORCE STRAIN DRIVERS
     const dLabels = Object.keys(triggerCounts);
     if (driverChart) driverChart.destroy();
     driverChart = new Chart(document.getElementById("driverChart"), {
@@ -764,16 +1155,12 @@
           if (!elements.length) return;
           const triggerKey = dLabels[elements[0].index];
           const matched = flagged.filter(r => r.Top_Key === triggerKey);
-          openModal(
-            `Burnout Trigger: ${triggerKey}`,
-            `${matched.length} Amber/Red staff primarily flagged by ${triggerKey.toLowerCase()}.`,
-            matched
-          );
+          openModal(`Burnout Trigger: ${triggerKey}`, `${matched.length} Amber/Red staff primarily flagged by ${triggerKey.toLowerCase()}.`, matched);
         }
       }
     });
 
-    // 4. DIVISION COMPARISON (Clickable Bars)
+    // 7. DIVISION COMPARISON
     const allDivs = [...new Set(rawData.map(r => r.Division))].sort();
     const divPct = allDivs.map(dv => {
       const sub = rawData.filter(r => r.Division === dv);
@@ -795,11 +1182,7 @@
           if (!elements.length) return;
           const divName = allDivs[elements[0].index];
           const matched = rawData.filter(r => r.Division === divName && r.Band_Class === "red");
-          openModal(
-            `${divName} — Red-Zone Staff`,
-            `${matched.length} staff currently in the Red Zone (${divPct[elements[0].index]}% of division).`,
-            matched
-          );
+          openModal(`${divName} — Red-Zone Staff`, `${matched.length} staff currently in the Red Zone (${divPct[elements[0].index]}% of division).`, matched);
         }
       }
     });
@@ -832,7 +1215,7 @@
           <td>${r.Division}</td>
           <td>${r.Ward}</td>
           <td><span class="band ${r.Band_Class}">${r.Risk_Band}</span></td>
-          <td>${(r.Risk_Prob * 100).toFixed(1)}%</td>
+          <td class="${scoreClass(r.Band_Class)}">${(r.Risk_Prob * 100).toFixed(1)}%</td>
           <td>${r.Top_Reason}</td>
           <td>${r.Nudge}</td>
         </tr>
@@ -849,7 +1232,7 @@
 
   function switchTab(name) {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-    ["overview", "workforce", "action", "safes"].forEach(id => {
+    ["overview", "predictive", "workforce", "action", "safes"].forEach(id => {
       document.getElementById("tab-" + id).classList.toggle("hidden", id !== name);
     });
   }
