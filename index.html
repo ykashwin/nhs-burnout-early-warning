@@ -14,7 +14,6 @@
       --border: #d5e0ea;
       --nhs-blue: #005eb8;
       --nhs-dark: #003087;
-      --nhs-aqua: #00a9ce;
       --green: #0f8a5f;
       --green-bg: #e5f5ee;
       --amber: #c77c00;
@@ -26,7 +25,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--ink); line-height: 1.45; padding-bottom: 48px; }
 
-    /* Top Command Header (Digital Control Centre style) */
     header {
       background: linear-gradient(125deg, var(--nhs-dark) 0%, var(--nhs-blue) 65%, #0072ce 100%);
       color: #fff;
@@ -47,7 +45,6 @@
       font-weight: 600;
     }
 
-    /* Role Lens Switcher (NHS England ViewPoint style) */
     .lens-box {
       background: rgba(255,255,255,0.12);
       border: 1px solid rgba(255,255,255,0.24);
@@ -69,7 +66,6 @@
     }
     .lens-btn.active { background: #fff; color: var(--nhs-dark); }
 
-    /* Hierarchy Breadcrumb Bar (Hospital -> Division -> Ward) */
     .nav-strip {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -102,7 +98,6 @@
 
     main { margin-top: 20px; }
 
-    /* 3-Question Signal Strip (Yellowfin automated signals style) */
     .questions-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -123,7 +118,6 @@
     .q-title { font-size: 0.96rem; font-weight: 700; margin-top: 3px; color: var(--ink); }
     .q-body { font-size: 0.84rem; color: var(--muted); margin-top: 5px; }
 
-    /* KPI Row (Yellowfin KPI Cards) */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -141,7 +135,6 @@
     .kpi-val { font-size: 1.9rem; font-weight: 800; margin-top: 4px; }
     .kpi-sub { font-size: 0.79rem; color: var(--muted); margin-top: 3px; }
 
-    /* Tabs */
     .tab-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .tab-btn {
       border: 1px solid var(--border);
@@ -158,9 +151,10 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 16px; }
     .card h2 { font-size: 1.02rem; margin-bottom: 4px; }
     .desc { font-size: 0.83rem; color: var(--muted); margin-bottom: 12px; }
+    .click-hint { font-size: 0.76rem; color: var(--nhs-blue); font-weight: 600; margin-top: 6px; }
     .chart-wrap { position: relative; height: 270px; width: 100%; }
+    .chart-wrap canvas { cursor: pointer; }
 
-    /* Table & Filters */
     .table-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
     .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
@@ -171,7 +165,6 @@
     .band.amber { background: var(--amber-bg); color: var(--amber); }
     .band.green { background: var(--green-bg); color: var(--green); }
 
-    /* Pagination Slider */
     .pagination-bar {
       display: flex;
       flex-wrap: wrap;
@@ -197,12 +190,78 @@
     }
     .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Five Safes & Rollback Grid */
     .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 10px; }
     .info-box { background: #f7fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.83rem; }
     .info-box strong { color: var(--nhs-dark); display: block; margin-bottom: 4px; }
 
-    .hidden { display: none; }
+    /* Modal Popup for Clickable Bars */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 33, 51, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .modal-card {
+      background: var(--surface);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 960px;
+      box-shadow: 0 20px 50px rgba(0, 20, 50, 0.28);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .modal-header {
+      background: #f5f8fb;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 700; color: var(--nhs-dark); }
+    .modal-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .close-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .close-btn:hover { background: var(--red-bg); color: var(--red); border-color: #f3c1c1; }
+    /* Scrollable area sized to display ~10 entries cleanly */
+    .modal-table-scroll {
+      max-height: 410px;
+      overflow-y: auto;
+      padding: 0 18px 14px;
+    }
+    .modal-table-scroll thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f5f8fb;
+    }
+    .modal-footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 18px;
+      background: #fafcfe;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hidden { display: none !important; }
     footer { margin-top: 24px; text-align: center; font-size: 0.78rem; color: var(--muted); }
     code { background: #ebf1f7; padding: 1px 5px; border-radius: 4px; font-size: 0.8rem; }
   </style>
@@ -235,7 +294,6 @@
   </div>
 </header>
 
-<!-- Hospital -> Division -> Ward Navigation -->
 <div class="nav-strip">
   <div class="container nav-flex">
     <div class="hierarchy">
@@ -243,14 +301,10 @@
       <span style="font-weight:700; color:var(--nhs-dark);">Royal Devon Demo Trust</span>
       <span>&rsaquo;</span>
       <label for="divisionSelect">Division:</label>
-      <select id="divisionSelect">
-        <option value="All">All Divisions</option>
-      </select>
+      <select id="divisionSelect"><option value="All">All Divisions</option></select>
       <span>&rsaquo;</span>
       <label for="wardSelect">Ward:</label>
-      <select id="wardSelect">
-        <option value="All">All Wards</option>
-      </select>
+      <select id="wardSelect"><option value="All">All Wards</option></select>
     </div>
     <div class="csv-actions">
       <button class="btn" id="downloadSampleBtn" type="button">Download Sample CSV (360 rows)</button>
@@ -261,7 +315,6 @@
 </div>
 
 <main class="container">
-  <!-- 3 Core Management Questions (Automated Signals) -->
   <section class="questions-grid">
     <div class="q-card warn">
       <div class="q-tag">1. Where is burnout emerging?</div>
@@ -280,7 +333,6 @@
     </div>
   </section>
 
-  <!-- KPI Cards -->
   <section class="kpi-grid">
     <div class="card">
       <div class="kpi-label">Staff Monitored</div>
@@ -309,7 +361,6 @@
     </div>
   </section>
 
-  <!-- Main Workspace Tabs -->
   <div class="tab-row">
     <button class="tab-btn active" data-tab="overview" type="button">Overview &amp; Analytics</button>
     <button class="tab-btn" data-tab="workforce" type="button">Workforce Strain Drivers</button>
@@ -323,25 +374,29 @@
       <h2>Before vs. After (Lean Six Sigma Impact)</h2>
       <p class="desc">Illustrative ward comparison: reactive firefighting vs. adjusting one shift two weeks early using data already exported every Friday.</p>
       <div class="chart-wrap"><canvas id="comparisonChart"></canvas></div>
+      <div class="click-hint">Click any blue bar to open its entry list in a popup.</div>
     </div>
     <div class="card">
       <h2>Ward Risk Distribution (Safe Outputs)</h2>
       <p class="desc">Counts under 5 are suppressed to 0 so individual staff cannot be singled out on public or board-level charts.</p>
       <div class="chart-wrap"><canvas id="wardChart"></canvas></div>
+      <div class="click-hint">Click any Green, Amber, or Red bar segment to inspect those entries.</div>
     </div>
   </section>
 
-  <!-- TAB 2: WORKFORCE STRAIN DRIVERS (Forth Valley style) -->
+  <!-- TAB 2: WORKFORCE STRAIN DRIVERS -->
   <section id="tab-workforce" class="grid-2 hidden">
     <div class="card">
       <h2>Primary Burnout Triggers (Share of Red/Amber Flags)</h2>
       <p class="desc">Shows the exact operational leak driving fatigue in the selected division or ward—no guesswork required.</p>
       <div class="chart-wrap"><canvas id="driverChart"></canvas></div>
+      <div class="click-hint">Click any bar to view the staff flagged by that specific trigger.</div>
     </div>
     <div class="card">
       <h2>Division Comparison (Red-Zone Share %)</h2>
       <p class="desc">Helps executives and division leads see where early rota intervention will prevent sickness spikes first.</p>
       <div class="chart-wrap"><canvas id="divisionChart"></canvas></div>
+      <div class="click-hint">Click any division bar to view its Red-zone staff list.</div>
     </div>
   </section>
 
@@ -391,7 +446,7 @@
     </div>
   </section>
 
-  <!-- TAB 4: FIVE SAFES & ZERO-PANIC ROLLBACK -->
+  <!-- TAB 4: FIVE SAFES & ROLLBACK -->
   <section id="tab-safes" class="card hidden">
     <h2>Five Safes Governance &amp; 30-Second Rollback (Level 0 Safe)</h2>
     <p class="desc">Designed for NHS Secure Data Environment (SDE) readiness. Runs strictly beside existing rotas—never inside live patient records.</p>
@@ -414,6 +469,40 @@
     Browser-only static prototype using synthetic data by default. Zero real NHS staff or patient data is stored or transmitted.
   </footer>
 </main>
+
+<!-- DRILL-DOWN POPUP MODAL -->
+<div id="drillModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle">Entries</div>
+        <div class="modal-sub" id="modalSub">Showing pseudonymised records</div>
+      </div>
+      <button class="close-btn" id="closeModalBtn" type="button" aria-label="Close popup">&times;</button>
+    </div>
+    <div class="modal-table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Staff Code</th>
+            <th>Division</th>
+            <th>Ward</th>
+            <th>Risk Band</th>
+            <th>14-Day Score</th>
+            <th>Main Trigger</th>
+            <th>Zero-Cost Action</th>
+          </tr>
+        </thead>
+        <tbody id="modalTableBody"></tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <span id="modalCountInfo">0 entries</span>
+      <span>Scroll inside this window to view more (~10 visible at a time) &bull; Press Esc or click outside to close</span>
+    </div>
+  </div>
+</div>
 
 <script>
   const PAGE_SIZE = 15;
@@ -484,6 +573,39 @@
     return rows;
   }
 
+  // Open Drill-Down Popup Modal
+  function openModal(title, subtitle, rows) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalSub").textContent = subtitle;
+    document.getElementById("modalCountInfo").textContent = `Showing ${rows.length} entry${rows.length === 1 ? "" : "ies"}`.replace("entryies", "entries");
+
+    const sorted = rows.slice().sort((a, b) => b.Risk_Prob - a.Risk_Prob);
+    const tbody = document.getElementById("modalTableBody");
+
+    if (!sorted.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">No matching entries found in the current view.</td></tr>';
+    } else {
+      tbody.innerHTML = sorted.map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${r.Staff_Code}</strong></td>
+          <td>${r.Division}</td>
+          <td>${r.Ward}</td>
+          <td><span class="band ${r.Band_Class}">${r.Risk_Band}</span></td>
+          <td>${(r.Risk_Prob * 100).toFixed(1)}%</td>
+          <td>${r.Top_Reason}</td>
+          <td>${r.Nudge}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("drillModal").classList.remove("hidden");
+  }
+
+  function closeModal() {
+    document.getElementById("drillModal").classList.add("hidden");
+  }
+
   function getFilteredScope() {
     const d = document.getElementById("divisionSelect").value;
     const w = document.getElementById("wardSelect").value;
@@ -521,7 +643,6 @@
     document.getElementById("kpiAmber").textContent = amber;
     document.getElementById("kpiBreaks").textContent = `${avgBreak.toFixed(0)}%`;
 
-    // Automated Signals for the 3 Core Questions
     const flagged = scoped.filter(r => r.Band_Class !== "green");
     const triggerCounts = {};
     flagged.forEach(r => triggerCounts[r.Top_Key] = (triggerCounts[r.Top_Key] || 0) + 1);
@@ -544,38 +665,87 @@
     document.getElementById("q3Title").textContent = topTrigger ? `Protect ${topTrigger[0].toLowerCase()}` : "Maintain baseline rota";
     document.getElementById("q3Body").textContent = `Adjust 1 shift two weeks early during Friday review—zero new apps or budget needed.`;
 
-    // Charts
-    const wards = [...new Set(scoped.map(r => r.Ward))].sort();
-    const suppress = n => (n > 0 && n < 5) ? 0 : n;
+    // 1. BEFORE VS AFTER (Clickable Blue Bars)
+    const compData = [
+      { label: "Last-Minute Sickness Spikes / Mo", values: [18, 11] },
+      { label: "Emergency Agency Shifts / Mo", values: [24, 13] }
+    ];
+    const compLabels = ["Current (Reactive)", "Early-Warning (Proactive)"];
 
     if (compChart) compChart.destroy();
     compChart = new Chart(document.getElementById("comparisonChart"), {
       type: "bar",
       data: {
-        labels: ["Current (Reactive)", "Early-Warning (Proactive)"],
+        labels: compLabels,
         datasets: [
-          { label: "Last-Minute Sickness Spikes / Mo", data: [18, 11], backgroundColor: "#005eb8" },
-          { label: "Emergency Agency Shifts / Mo", data: [24, 13], backgroundColor: "#6c9ed6" }
+          { label: compData[0].label, data: compData[0].values, backgroundColor: "#005eb8" },
+          { label: compData[1].label, data: compData[1].values, backgroundColor: "#6c9ed6" }
         ]
       },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true } } }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        scales: { y: { beginAtZero: true } },
+        onClick: (evt, elements) => {
+          if (!elements.length) return;
+          const dsIdx = elements[0].datasetIndex;
+          const idx = elements[0].index;
+          const count = compData[dsIdx].values[idx];
+          const seriesName = compData[dsIdx].label;
+          const stageName = compLabels[idx];
+
+          // Pull matching top highest-risk rows equal to the bar count
+          const sampleRows = scoped.slice().sort((a, b) => b.Risk_Prob - a.Risk_Prob).slice(0, count);
+          openModal(
+            `${seriesName} — ${stageName} (${count} entries)`,
+            `Top ${sampleRows.length} highest-risk pseudonymised records illustrative of this bar.`,
+            sampleRows
+          );
+        }
+      }
     });
+
+    // 2. WARD RISK DISTRIBUTION (Clickable Green / Amber / Red Segments)
+    const wards = [...new Set(scoped.map(r => r.Ward))].sort();
+    const suppress = n => (n > 0 && n < 5) ? 0 : n;
+    const bands = [
+      { label: "Green (Steady)", key: "green", color: "#0f8a5f" },
+      { label: "Amber (Watch)", key: "amber", color: "#c77c00" },
+      { label: "Red (Act Early)", key: "red", color: "#c43030" }
+    ];
 
     if (wardChart) wardChart.destroy();
     wardChart = new Chart(document.getElementById("wardChart"), {
       type: "bar",
       data: {
         labels: wards,
-        datasets: [
-          { label: "Green (Steady)", data: wards.map(w => suppress(scoped.filter(r => r.Ward === w && r.Band_Class === "green").length)), backgroundColor: "#0f8a5f" },
-          { label: "Amber (Watch)", data: wards.map(w => suppress(scoped.filter(r => r.Ward === w && r.Band_Class === "amber").length)), backgroundColor: "#c77c00" },
-          { label: "Red (Act Early)", data: wards.map(w => suppress(scoped.filter(r => r.Ward === w && r.Band_Class === "red").length)), backgroundColor: "#c43030" }
-        ]
+        datasets: bands.map(b => ({
+          label: b.label,
+          data: wards.map(w => suppress(scoped.filter(r => r.Ward === w && r.Band_Class === b.key).length)),
+          backgroundColor: b.color
+        }))
       },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+        onClick: (evt, elements) => {
+          if (!elements.length) return;
+          const wardName = wards[elements[0].index];
+          const bandObj = bands[elements[0].datasetIndex];
+          const matched = scoped.filter(r => r.Ward === wardName && r.Band_Class === bandObj.key);
+          openModal(
+            `${wardName} — ${bandObj.label}`,
+            `All ${matched.length} pseudonymised entries matching this ward and risk band.`,
+            matched
+          );
+        }
+      }
     });
 
-    // Workforce Drivers Chart
+    // 3. WORKFORCE STRAIN DRIVERS (Clickable Horizontal Bars)
     const dLabels = Object.keys(triggerCounts);
     if (driverChart) driverChart.destroy();
     driverChart = new Chart(document.getElementById("driverChart"), {
@@ -584,10 +754,26 @@
         labels: dLabels,
         datasets: [{ label: "Flagged Staff Count", data: dLabels.map(k => triggerCounts[k]), backgroundColor: "#005eb8" }]
       },
-      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true } },
+        onClick: (evt, elements) => {
+          if (!elements.length) return;
+          const triggerKey = dLabels[elements[0].index];
+          const matched = flagged.filter(r => r.Top_Key === triggerKey);
+          openModal(
+            `Burnout Trigger: ${triggerKey}`,
+            `${matched.length} Amber/Red staff primarily flagged by ${triggerKey.toLowerCase()}.`,
+            matched
+          );
+        }
+      }
     });
 
-    // Division Comparison Chart
+    // 4. DIVISION COMPARISON (Clickable Bars)
     const allDivs = [...new Set(rawData.map(r => r.Division))].sort();
     const divPct = allDivs.map(dv => {
       const sub = rawData.filter(r => r.Division === dv);
@@ -600,7 +786,22 @@
         labels: allDivs,
         datasets: [{ label: "% Staff in Red Zone", data: divPct, backgroundColor: "#c43030" }]
       },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true, max: 100 } } }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        scales: { y: { beginAtZero: true, max: 100 } },
+        onClick: (evt, elements) => {
+          if (!elements.length) return;
+          const divName = allDivs[elements[0].index];
+          const matched = rawData.filter(r => r.Division === divName && r.Band_Class === "red");
+          openModal(
+            `${divName} — Red-Zone Staff`,
+            `${matched.length} staff currently in the Red Zone (${divPct[elements[0].index]}% of division).`,
+            matched
+          );
+        }
+      }
     });
 
     renderTable();
@@ -677,6 +878,10 @@
       else switchTab("action");
     });
   });
+
+  document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+  document.getElementById("drillModal").addEventListener("click", e => { if (e.target.id === "drillModal") closeModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
   document.getElementById("divisionSelect").addEventListener("change", () => { updateWardDropdown(); currentPage = 1; renderAll(); });
   document.getElementById("wardSelect").addEventListener("change", () => { currentPage = 1; renderAll(); });
