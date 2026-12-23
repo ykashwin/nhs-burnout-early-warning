@@ -2,7 +2,7 @@
 
 A **zero-budget, zero-burden** early-warning overlay that reads existing Friday rota spreadsheets to spot clinician fatigue **14 days before** it turns into sudden sickness or emergency agency cover.
 
-**Live Interactive Demo:** [https://YOUR-USERNAME.github.io/nhs-burnout-early-warning/](https://YOUR-USERNAME.github.io/nhs-burnout-early-warning/)  
+**Live Interactive Demo:** [https://ykashwin.github.io/nhs-burnout-early-warning/](https://ykashwin.github.io/nhs-burnout-early-warning/)  
 *(Runs entirely in your browser on synthetic data. Zero servers, zero logins, zero patient data.)*
 
 ---
