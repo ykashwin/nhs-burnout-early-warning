@@ -1,6 +1,3 @@
-# nhs-burnout-early-warning
-Zero-burden NHS shift burnout early-warning dashboard using existing roster data
-
 # NHS Workforce Burnout & Shift-Attrition Early-Warning Control Centre
 
 A **zero-budget, zero-burden** early-warning overlay that reads existing Friday rota spreadsheets to spot clinician fatigue **14 days before** it turns into sudden sickness or emergency agency cover.
@@ -73,6 +70,14 @@ Designed with UK Secure Data Environment (SDE) readiness in mind:
 To test your own pseudonymised spreadsheet locally, use these 8 exact column headers:
 `Staff_Code`, `Ward`, `Consecutive_Nights`, `Short_Turnarounds_14d`, `Unpaid_Overtime_Hrs`, `Last_Min_Swaps_30d`, `Missed_Break_Ratio`, `Weeks_Since_Annual_Leave`
 
+---
+
+## Research Papers & Integrity Verification
+* **Public White Paper:** *Preventing Acute Workforce Attrition: Rethinking How We Protect Our Hospital Teams* (`NHS_Burnout_Early_Warning_White_Paper_2.pdf`, December 2026)
+* **Technical Blueprint (v1.0):** *Clinician Burnout & Shift-Attrition Early-Warning Control Centre: Technical Blueprint and Implementation Guide* (`Technical Workpaper & Blueprint_ Clinician Burnout & Shift-Attrition Early-Warning Control Centre_2.pdf`, December 2026)
+* **SHA-256 Hash (Technical Blueprint v1.0):** `ea2a6e79da921b8a23967ce0be7684a28a4a63908aa2c2c54b2f2c90018c1a75`
+* **Anchored Timestamp:** 23 December 2026 (UTC)
+* **Zenodo DOI:** `[10.5281/zenodo.25573757]`
 ---
 
 ## Author & Disclaimer
